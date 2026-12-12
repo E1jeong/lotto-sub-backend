@@ -1,26 +1,32 @@
 import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { ResultSetHeader } from 'mysql2';
+import { getSessionPrincipal } from '@/lib/session';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { email, fcmToken } = body;
+    const principal = getSessionPrincipal(request);
+    if (!principal) {
+      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 });
+    }
 
-    if (!email || !fcmToken) {
-      return NextResponse.json({ error: 'email와 fcmToken이 필요합니다.' }, { status: 400 });
+    const body = await request.json();
+    const { fcmToken } = body;
+
+    if (!fcmToken) {
+      return NextResponse.json({ error: 'fcmToken이 필요합니다.' }, { status: 400 });
     }
 
     // 동일 토큰을 가진 다른 유저 NULL 처리 (기기 재사용 대응)
     await pool.execute(
-      'UPDATE T_USER_INFO SET fcm_token = NULL WHERE fcm_token = ? AND email != ?',
-      [fcmToken, email]
+      'UPDATE T_USER_INFO SET fcm_token = NULL WHERE fcm_token = ? AND user_index != ?',
+      [fcmToken, principal.userIndex]
     );
 
     // 해당 유저의 토큰 저장
     const [result] = await pool.execute<ResultSetHeader>(
-      'UPDATE T_USER_INFO SET fcm_token = ? WHERE email = ?',
-      [fcmToken, email]
+      'UPDATE T_USER_INFO SET fcm_token = ? WHERE user_index = ? AND email = ?',
+      [fcmToken, principal.userIndex, principal.email]
     );
 
     if (result.affectedRows === 0) {

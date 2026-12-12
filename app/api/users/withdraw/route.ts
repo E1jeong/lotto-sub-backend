@@ -1,19 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { ResultSetHeader } from 'mysql2';
+import { getSessionPrincipal } from '@/lib/session';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { email, phone } = body;
-
-    if (!email || !phone) {
-      return NextResponse.json({ status: '8677' });
+    const principal = getSessionPrincipal(req);
+    if (!principal) {
+      return NextResponse.json({ status: '8704' });
     }
 
     const [result] = await pool.execute<ResultSetHeader>(
-      'DELETE FROM T_USER_INFO WHERE email = ? AND phone = ?',
-      [email, phone]
+      'DELETE FROM T_USER_INFO WHERE user_index = ? AND email = ?',
+      [principal.userIndex, principal.email]
     );
 
     if (result.affectedRows === 0) {

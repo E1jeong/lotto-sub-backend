@@ -47,6 +47,9 @@ PUBSUB_SECRET_TOKEN=
 CRON_SECRET_TOKEN=
 GOOGLE_PLAY_PACKAGE_NAME=com.queentech.fisherlotto
 
+# 세션 토큰 서명 키 (32자 이상 무작위 값)
+SESSION_SECRET=
+
 # 이메일 인증 (다음 SMTP)
 SMTP_HOST=smtp.daum.net
 SMTP_PORT=465
@@ -67,15 +70,14 @@ SMTP_FROM_NAME=어부로또
 | POST | `/api/users/register` | 이메일 인증 후 사용자 등록 |
 | POST | `/api/users/recover` | 이메일 인증 기반 계정 복구 |
 | POST | `/api/users/login` | 로그인 / 사용자 조회 |
-| POST | `/api/users/withdraw` | 회원탈퇴 |
+| POST | `/api/users/withdraw` | 회원탈퇴 (세션 토큰 필요) |
 | POST | `/api/email/send-code` | 이메일 인증코드 발송 |
 | POST | `/api/email/verify-code` | 이메일 인증코드 검증 |
 | GET | `/api/lotto/winning` | 회차별 당첨 번호 조회 |
 | GET | `/api/lotto/stats` | 회차별 등수 조합 통계 조회 |
 | POST | `/api/lotto/expect` | 예상 번호 조회 |
 | POST | `/api/lotto/fetch-winning` | 최신 당첨 정보 수집 (서버 내부용) |
-| POST | `/api/fcm/token` | FCM 토큰 등록 |
-| DELETE | `/api/fcm/user` | FCM 토큰 삭제 |
+| POST | `/api/fcm/token` | FCM 토큰 등록 (세션 토큰 필요) |
 | POST | `/api/fcm/send` | 전체 푸시 발송 (관리용) |
 | POST | `/api/billing/receipt` | Google Play 영수증 검증 및 저장 |
 | POST | `/api/billing/subscription` | 구독 상태 조회 |

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { RowDataPacket } from 'mysql2';
 import pool from '@/lib/db';
+import { createSessionToken } from '@/lib/session';
 import {
   claimRecoveryProof,
   consumeRecoveryProof,
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [rows] = await pool.execute<RowDataPacket[]>(
-      `SELECT name, email, birth, phone, tier
+      `SELECT user_index, name, email, birth, phone, tier
        FROM T_USER_INFO
        WHERE email = ? AND phone = ?
        LIMIT 1`,
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = rows[0];
+    const sessionToken = createSessionToken({ userIndex: Number(user.user_index), email: user.email });
     consumeRecoveryProof(proofHash);
     return NextResponse.json({
       status: '8200',
@@ -60,6 +62,7 @@ export async function POST(req: NextRequest) {
       birth: user.birth ?? '',
       phone: user.phone,
       tier: Number(user.tier) === 1 ? 'PREMIUM' : 'FREE',
+      sessionToken,
     });
   } catch (error) {
     releaseRecoveryProof(proofHash);

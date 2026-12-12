@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
-import { RowDataPacket } from 'mysql2';
+import { ResultSetHeader, RowDataPacket } from 'mysql2';
+import { createSessionToken } from '@/lib/session';
 import {
   claimRegistrationProof,
   consumeRegistrationProof,
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ status: '8703' });
     }
 
+    let userIndex: number;
     try {
       const [byEmail] = await pool.execute<RowDataPacket[]>(
         'SELECT user_index FROM T_USER_INFO WHERE email = ? LIMIT 1',
@@ -44,10 +46,11 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ status: '8633' });
       }
 
-      await pool.execute(
+      const [inserted] = await pool.execute<ResultSetHeader>(
         'INSERT INTO T_USER_INFO (email, name, phone, birth) VALUES (?, ?, ?, ?)',
         [email, name, phone, birth ?? null]
       );
+      userIndex = inserted.insertId;
 
       consumeRegistrationProof(proofHash);
     } catch (error) {
@@ -64,7 +67,10 @@ export async function POST(req: NextRequest) {
       console.error('main-server 회원가입 초기 예상번호 발급 오류 (회원가입에는 영향 없음):', e);
     }
 
-    return NextResponse.json({ status: '8200' });
+    return NextResponse.json({
+      status: '8200',
+      sessionToken: createSessionToken({ userIndex, email }),
+    });
   } catch (error) {
     console.error('유저 등록 에러:', error);
     return NextResponse.json({ status: '8655' });
