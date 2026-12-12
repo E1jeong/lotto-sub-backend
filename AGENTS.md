@@ -11,12 +11,13 @@ Keep the owner-facing `README.md` in Korean, preserving code identifiers. The re
 | Module | Responsibility | Orient first | Local guide |
 | --- | --- | --- | --- |
 | `app/api/` | Next.js route handlers for users, email, billing, lotto, and FCM | `app/api/` | None |
-| `lib/` | Database, Donghang Lottery, Google Play, Firebase Admin (FCM), email, main-server, and verification-store adapters | `lib/` | None |
+| `lib/` | Database, Donghang Lottery, Google Play, Firebase Admin (FCM), email, main-server, session-token, and verification-store adapters | `lib/` | None |
 | `scripts/` | Gabia host cron entrypoints for tier reconciliation and winning-number ingestion | `scripts/` | None |
 
 ## Change Gates
 
 - Verify Google Play receipts or subscriptions server-side before granting paid entitlement; never trust client-supplied tier or payment state.
+- Take the account for withdrawal and FCM token mutations only from a verified session token (`lib/session.ts`); never trust request-body identity there.
 - Keep multi-table billing mutations transactional; run FCM and main-server calls outside committed transactions in isolated error handling.
 - Preserve app-facing API status codes and JSON shapes unless the coordinated FisherLotto client contract changes.
 - Return only safe client responses. Log operational failures with route and outcome so Gabia/PM2 debugging stays possible; never write credentials, keys, tokens, raw database errors, or stack traces to responses or logs.
