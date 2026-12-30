@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ status: '8677' });
     }
 
-    const columns = 'lotto_round, pick_date, grade1, grade2, grade3, grade4, grade5, combi_count';
+    const columns = "lotto_round, DATE_FORMAT(pick_date, '%Y-%m-%d') AS pick_date, grade1, grade2, grade3, grade4, grade5, combi_count";
     const query = Number(round) === 0
       ? `SELECT ${columns} FROM T_RESULT_COMBI ORDER BY lotto_round DESC LIMIT 1`
       : `SELECT ${columns} FROM T_RESULT_COMBI WHERE lotto_round = ? LIMIT 1`;
